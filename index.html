@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Manajemen Stok Lampu Gedung (Teknisi)</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; }
+        h1 { color: #333; }
+        .controls { margin-bottom: 20px; }
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            margin-right: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="date"] {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body onload="loadData()">
+
+    <h1>Manajemen Stok & Pemakaian Lampu Gedung</h1>
+
+    <div class="controls">
+        <button onclick="addRow()">+ Tambah Baris Lampu</button>
+        <button onclick="clearData()" style="background-color: #6c757d;">Hapus Semua Data</button>
+    </div>
+
+    <table id="lampu-table">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Kode Barang</th>
+                <th>Tgl. Mulai Pemakaian</th>
+                <th>Lokasi Pemasangan</th>
+                <th>Daya/Jenis Lampu</th>
+                <th>Perkiraan Kadaluarsa (MTBF)</th>
+                <th>Tgl. Lampu Padam/Ganti</th>
+                <th>Alasan Padam</th>
+                <th>Kode Lampu Ganti</th>
+                <th>Keterangan Tambahan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <script>
+        const STORAGE_KEY = 'manajemenLampuData';
+        const tableBody = document.querySelector('#lampu-table tbody');
+
+        // Fungsi untuk menyimpan data ke Local Storage
+        function saveData() {
+            const rows = [];
+            tableBody.querySelectorAll('tr').forEach(row => {
+                const cells = row.querySelectorAll('td:not(:first-child):not(:last-child) input');
+                const rowData = Array.from(cells).map(input => input.value);
+                rows.push(rowData);
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+        }
+
+        // Fungsi untuk memuat data dari Local Storage
+        function loadData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                data.forEach(rowData => {
+                    addRow(rowData);
+                });
+            } else {
+                // Tambahkan 3 baris kosong sebagai contoh saat pertama kali dimuat
+                addRow();
+                addRow();
+                addRow();
+            }
+        }
+
+        // Fungsi untuk membuat elemen Input
+        function createInput(type = 'text', value = '') {
+            const input = document.createElement('input');
+            input.type = type;
+            input.value = value;
+            input.oninput = saveData; // Simpan setiap kali ada perubahan
+            return input;
+        }
+
+        // Fungsi untuk menambahkan baris baru ke tabel
+        function addRow(initialData = []) {
+            const newRow = tableBody.insertRow();
+            const rowCount = tableBody.rows.length;
+
+            // Kolom No.
+            let cell = newRow.insertCell();
+            cell.textContent = rowCount;
+
+            // Kode Barang (initialData[0])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('text', initialData[0] || ''));
+
+            // Tgl. Mulai Pemakaian (initialData[1])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('date', initialData[1] || ''));
+
+            // Lokasi Pemasangan (initialData[2])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('text', initialData[2] || ''));
+
+            // Daya/Jenis Lampu (initialData[3])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('text', initialData[3] || ''));
+            
+            // Perkiraan Kadaluarsa (MTBF) (initialData[4])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('date', initialData[4] || ''));
+
+            // Tgl. Lampu Padam/Ganti (initialData[5])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('date', initialData[5] || ''));
+
+            // Alasan Padam (initialData[6])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('text', initialData[6] || ''));
+
+            // Kode Lampu Ganti (initialData[7])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('text', initialData[7] || ''));
+
+            // Keterangan Tambahan (initialData[8])
+            cell = newRow.insertCell();
+            cell.appendChild(createInput('text', initialData[8] || ''));
+
+            // Kolom Aksi (Hapus)
+            cell = newRow.insertCell();
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = 'Hapus';
+            deleteBtn.onclick = function() {
+                deleteRow(newRow);
+            };
+            cell.appendChild(deleteBtn);
+
+            saveData(); // Simpan data setelah menambah baris
+        }
+        
+        // Fungsi untuk menghapus baris
+        function deleteRow(row) {
+            if (confirm("Yakin ingin menghapus baris ini?")) {
+                row.remove();
+                updateRowNumbers();
+                saveData(); // Simpan data setelah menghapus
+            }
+        }
+
+        // Fungsi untuk memperbarui nomor urut setelah penghapusan
+        function updateRowNumbers() {
+            tableBody.querySelectorAll('tr').forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+        }
+        
+        // Fungsi untuk menghapus semua data
+        function clearData() {
+            if (confirm("Apakah Anda yakin ingin menghapus SEMUA data dan mengosongkan tabel?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                tableBody.innerHTML = ''; // Kosongkan tabel di tampilan
+                addRow(); // Tambahkan satu baris kosong
+            }
+        }
+
+    </script>
+
+</body>
+</html>
